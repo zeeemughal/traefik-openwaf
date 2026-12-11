@@ -23,7 +23,7 @@ experimental:
   plugins:
     openwaf:
       moduleName: github.com/zeeemughal/traefik-openwaf
-      version: v0.1.0
+      version: v0.2.0
 entryPoints:
   websecure:
     http:
@@ -38,7 +38,11 @@ http:
       plugin:
         openwaf:
           wafUrl: http://openwaf-engine:8080
+          engineKeyFile: /etc/traefik/dynamic/openwaf/engine-key   # written by the backend (`openwaf key`)
 ```
+The middleware must be defined in the **file provider** (`@file`): `engineKeyFile` is refused on middlewares from
+Docker labels. Without a valid key the engine refuses every request (`errorStatus` / `failOpen` apply).
+v0.2.0 is required for OpenWAF 0.1.0 and later; v0.1.0 of this plugin sends no key and does not work with it.
 Run the engine as described in the [main project](https://github.com/zeeemughal/openwaf-traefik#readme).
 
 ## Options
@@ -51,6 +55,13 @@ Run the engine as described in the [main project](https://github.com/zeeemughal/
 | `errorStatus` | `502` | Status when the engine is unreachable and `failOpen` is false |
 | `skipStaticFiles` | `false` | `true` = plain GET/HEAD for files with a static extension skip the engine |
 | `staticExtensions` | css, js, images, fonts, media | Extensions used by `skipStaticFiles` |
+| `engineKeyFile` | – | Path (inside the Traefik container) of the engine key file; file-provider middlewares only |
+| `mode` | engine setting | Per-app: `block`, `monitor` or `off`, within the admin's limits |
+| `paranoia` | engine setting | Per-app paranoia level 1-4, within the admin's limits |
+| `excludeRules` | – | Per-app rule ids, ranges or `tag:...` to exclude, within the admin's limits |
+| `settingsOnly` | `false` | Only pass per-app settings to the next inspecting instance; never ask the engine |
+
+The removed `engineKey` (inline key) option is refused with an error: an inline key is readable in Traefik's API.
 
 If Traefik cannot load the plugin (e.g. no internet at start for a catalog plugin), routers that use it fail –
 keep an eye on the [canary check](https://github.com/zeeemughal/openwaf-traefik#readme) (`openwaf test`).
