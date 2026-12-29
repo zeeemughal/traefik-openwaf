@@ -23,7 +23,7 @@ experimental:
   plugins:
     openwaf:
       moduleName: github.com/zeeemughal/traefik-openwaf
-      version: v0.2.0
+      version: v0.3.0
 entryPoints:
   websecure:
     http:
@@ -40,9 +40,10 @@ http:
           wafUrl: http://openwaf-engine:8080
           engineKeyFile: /etc/traefik/dynamic/openwaf/engine-key   # written by the backend (`openwaf key`)
 ```
-The middleware must be defined in the **file provider** (`@file`): `engineKeyFile` is refused on middlewares from
-Docker labels. Without a valid key the engine refuses every request (`errorStatus` / `failOpen` apply).
-v0.2.0 is required for OpenWAF 0.1.0 and later; v0.1.0 of this plugin sends no key and does not work with it.
+The middleware must be defined in the **file provider** (`@file`): `engineKeyFile` and `trustedProxies` are refused on
+middlewares from Docker labels. Without a valid key the engine refuses every request (`errorStatus` / `failOpen` apply).
+v0.2.0 or later is required for OpenWAF 0.1.0 and later; v0.1.0 of this plugin sends no key and does not work with it.
+v0.3.0 adds `trustedProxies` (OpenWAF 0.1.8).
 Run the engine as described in the [main project](https://github.com/zeeemughal/openwaf-traefik#readme).
 
 ## Options
@@ -56,6 +57,7 @@ Run the engine as described in the [main project](https://github.com/zeeemughal/
 | `skipStaticFiles` | `false` | `true` = plain GET/HEAD for files with a static extension skip the engine |
 | `staticExtensions` | css, js, images, fonts, media | Extensions used by `skipStaticFiles` |
 | `engineKeyFile` | – | Path (inside the Traefik container) of the engine key file; file-provider middlewares only |
+| `trustedProxies` | – | Behind a CDN or another proxy: addresses/ranges (at most /8 IPv4, /16 IPv6) whose `X-Forwarded-For` entries are skipped to find the visitor, who is then sent to the engine and the app as `X-Real-Ip`; file-provider middlewares only. Set it together with the entrypoint's `forwardedHeaders.trustedIPs` - see [Behind a CDN or proxy](https://github.com/zeeemughal/openwaf-traefik/blob/main/docs/guides/behind-a-proxy.md) (trusting a CDN's ranges trusts all its customers) |
 | `mode` | engine setting | Per-app: `block`, `monitor` or `off`, within the admin's limits |
 | `paranoia` | engine setting | Per-app paranoia level 1-4, within the admin's limits |
 | `excludeRules` | – | Per-app rule ids, ranges or `tag:...` to exclude, within the admin's limits |
